@@ -10,7 +10,8 @@ Implemented Files/Features:
 4) Courier rate calculator
 5) Web hook Payload Validator
 
-1) Electricity Bill Calculator :
+1) Electricity Bill Calculator:
+   
    • Calculates the Electricity Bill based to the units.
    • First 100 units are free of use.
    • if Units are between 100 and 200, then multiply the units by 2.5.
