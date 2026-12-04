@@ -1,37 +1,76 @@
-# Employee Salary Hike – Engineering Department
+# Suspicious IP Extraction from Server Logs
 
-## Project Description
+A lightweight Python script demonstrating log analysis fundamentals. It parses raw server logs to identify unique IP addresses generating server-side errors (HTTP status `500` and above) and tallies the total error count per IP using **set** and **dictionary comprehensions**.
 
-This Python program identifies employees belonging to the Engineering department and calculates their updated salaries after applying a 10% salary hike. It uses dictionaries, list comprehension, and conditional filtering.
+## Problem Statement
 
-- **Employees:** Contains a list of employees along with their department and current salary details.
-- **Employee Details:** Each employee is stored in a dictionary containing their department (`dept`) and salary (`sal`).
-- **Department Filtering:** Uses list comprehension to select only employees whose department is `Eng`.
-- **Salary Calculation:** Increases the salary of selected employees by 10% using the formula `salary * 1.10`.
-- **Dictionary Unpacking:** Uses `**info` to preserve the existing employee details while updating the salary.
-- **Type Conversion:** Uses `int()` to convert the updated salary into an integer.
-- **Final Output:** Stores and prints the employee details along with their increased salaries.
+Security analysts often need to isolate problematic traffic from raw web server logs quickly. Given a list of formatted log entries, this script extracts:
+1. A sorted list of unique IP addresses responsible for `5xx` server errors.
+2. A frequency mapping showing how many errors each flagged IP triggered.
 
-## Sample Output
+## Prerequisites
+
+* **Python 3.6+** (uses f-strings and standard comprehensions; no external libraries required).
+
+## Usage
+
+1. Save the code to a file named `extract_ips.py`:
 
 ```python
+logs = [
+    '10.0.0.1 GET /home 200',
+    '10.0.0.2 POST /pay 500',
+    '10.0.0.3 GET /cart 502',
+    '10.0.0.2 GET /pay 503',
+]
+
+# 1. Parse each line into (ip, status_code)
+parsed_logs = [
+    (parts[0], int(parts[-1])) for line in logs for parts in [line.split()]
+]
+
+# 2. Set comprehension for unique IPs with status >= 500
+unique_ips = {ip for ip, status in parsed_logs if status >= 500}
+
+# 3. Dict comprehension for error counts per IP
+counts = {
+    ip: sum(1 for log_ip, status in parsed_logs if log_ip == ip and status >= 500)
+    for ip in unique_ips
+}
+
+# Format output
+ips = sorted(unique_ips)
+print(f"ips = {ips}")
+print(f"counts = {counts}")
+```
+
+2. Run the script from your terminal:
+
+```bash
+python extract_ips.py
+```
+
+## Example Input & Output
+
+### Input
+```python
 [
-    {'asha': {'dept': 'Eng', 'sal': 88000}},
-    {'meena': {'dept': 'Eng', 'sal': 99000}}
+    '10.0.0.1 GET /home 200',
+    '10.0.0.2 POST /pay 500',
+    '10.0.0.3 GET /cart 502',
+    '10.0.0.2 GET /pay 503',
 ]
 ```
 
-## Concepts Used
+### Output
+```text
+ips = ['10.0.0.2', '10.0.0.3']
+counts = {'10.0.0.2': 2, '10.0.0.3': 1}
+```
 
-- Python Lists
-- Nested Dictionaries
-- List Comprehension
-- Dictionary Unpacking (`**`)
-- Nested For Loops
-- Conditional Filtering (`if`)
-- Arithmetic Operations
-- Type Conversion (`int()`)
+## How It Works
 
-## Conclusion
-
-This program demonstrates how list comprehension and dictionary unpacking can be used to filter employees based on their department and update their salaries efficiently. It applies a 10% salary hike only to Engineering employees while preserving their existing department details.
+* **Log Parsing:** Each space-delimited log string is split into tokens, extracting the leading IP address (`parts[0]`) and converting the trailing HTTP status code (`parts[-1]`) to an integer.
+* **Set Comprehension (`unique_ips`):** Filters entries where `status >= 500` and stores the IP addresses in a `set` to automatically eliminate duplicates.
+* **Dictionary Comprehension (`counts`):** Iterates over the deduplicated `unique_ips` set and counts how many `500+` errors each IP produced.
+* **Sorting:** Converts the unordered `set` into a sorted `list` for clean, deterministic output.
